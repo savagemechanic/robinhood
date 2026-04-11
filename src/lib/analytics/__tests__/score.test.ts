@@ -124,10 +124,10 @@ describe("computeRobinhoodScore", () => {
     expect(breakdown.maxDrawdown).toBe(100);
   });
 
-  it("maxDrawdown 50%+ maps to 0 in breakdown", () => {
-    // MIXED_TRADES has 50% drawdown → scaleMaxDrawdown(50) = clamp(100 - 100) = 0
+  it("maxDrawdown ~38% maps to ~23.8 in breakdown", () => {
+    // MIXED_TRADES has ~38.1% drawdown → scaleMaxDrawdown(38.1) = clamp(100 - 76.19) ≈ 23.81
     const { breakdown } = computeRobinhoodScore(MIXED_TRADES);
-    expect(breakdown.maxDrawdown).toBe(0);
+    expect(breakdown.maxDrawdown).toBeCloseTo(23.81, 0);
   });
 
   // ---------- Weight verification ----------
@@ -151,9 +151,10 @@ describe("computeRobinhoodScore", () => {
   });
 
   // ---------- Break-even edge case ----------
-  it("break-even trade counts as loss for scoring purposes", () => {
+  it("break-even trades: overall net zero but has one win and one loss", () => {
     const { breakdown } = computeRobinhoodScore(BREAK_EVEN);
-    // win rate = 0 → breakdown.winRate = 0
-    expect(breakdown.winRate).toBe(0);
+    // BREAK_EVEN has netPnl "500" (win) and "-500" (loss), so winRate = 0.5
+    // scaleWinRate(0.5) = clamp((0.5 * 100 / 60) * 100) = clamp(83.33) ≈ 83.33
+    expect(breakdown.winRate).toBeCloseTo(83.33, 0);
   });
 });

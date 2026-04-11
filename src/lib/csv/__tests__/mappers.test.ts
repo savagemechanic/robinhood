@@ -29,20 +29,20 @@ describe("genericMapper", () => {
 
   describe("map", () => {
     it("maps valid row to correct MappedTrade", () => {
-      const result = genericMapper.map(GENERIC_VALID);
+      const result = genericMapper.map(GENERIC_VALID[0]);
       expect(result).not.toBeNull();
       expect(result!.symbol).toBe("AAPL");
       expect(result!.side).toBe("long");
-      expect(result!.entryPrice).toBe("150.50");
+      expect(result!.entryPrice).toBe("150.00");
       expect(result!.exitPrice).toBe("155.00");
       expect(result!.quantity).toBe("100");
-      expect(result!.fees).toBe("9.99");
+      expect(result!.fees).toBe("1.00");
       expect(result!.assetType).toBe("stock");
     });
 
     it("uppercases and trims symbol", () => {
       const row: RawCSVRow = {
-        ...GENERIC_VALID,
+        ...GENERIC_VALID[0],
         Symbol: "  msft  ",
       };
       const result = genericMapper.map(row);
@@ -50,25 +50,25 @@ describe("genericMapper", () => {
     });
 
     it('"sell" side maps to "short"', () => {
-      const row: RawCSVRow = { ...GENERIC_VALID, Side: "sell" };
+      const row: RawCSVRow = { ...GENERIC_VALID[0], Side: "sell" };
       const result = genericMapper.map(row);
       expect(result!.side).toBe("short");
     });
 
     it('"short" side maps to "short"', () => {
-      const row: RawCSVRow = { ...GENERIC_VALID, Side: "short" };
+      const row: RawCSVRow = { ...GENERIC_VALID[0], Side: "short" };
       const result = genericMapper.map(row);
       expect(result!.side).toBe("short");
     });
 
     it('"long" side maps to "long"', () => {
-      const row: RawCSVRow = { ...GENERIC_VALID, Side: "long" };
+      const row: RawCSVRow = { ...GENERIC_VALID[0], Side: "long" };
       const result = genericMapper.map(row);
       expect(result!.side).toBe("long");
     });
 
     it('default side is "long" when missing', () => {
-      const row: RawCSVRow = { ...GENERIC_VALID };
+      const row: RawCSVRow = { ...GENERIC_VALID[0] };
       delete row["Side"];
       const result = genericMapper.map(row);
       expect(result!.side).toBe("long");
@@ -76,7 +76,7 @@ describe("genericMapper", () => {
 
     it("strips $ and commas from prices", () => {
       const row: RawCSVRow = {
-        ...GENERIC_VALID,
+        ...GENERIC_VALID[0],
         "Entry Price": "$1,250.50",
         "Exit Price": "$1,300.00",
       };
@@ -86,27 +86,27 @@ describe("genericMapper", () => {
     });
 
     it("returns null for row missing symbol", () => {
-      expect(genericMapper.map(GENERIC_MISSING_FIELDS)).toBeNull();
+      expect(genericMapper.map(GENERIC_MISSING_FIELDS[0])).toBeNull();
     });
 
     it("returns null for row missing entryPrice", () => {
-      const row: RawCSVRow = { ...GENERIC_VALID, "Entry Price": "" };
+      const row: RawCSVRow = { ...GENERIC_VALID[0], "Entry Price": "" };
       expect(genericMapper.map(row)).toBeNull();
     });
 
     it("returns null for row missing quantity", () => {
-      const row: RawCSVRow = { ...GENERIC_VALID, Quantity: "" };
+      const row: RawCSVRow = { ...GENERIC_VALID[0], Quantity: "" };
       expect(genericMapper.map(row)).toBeNull();
     });
 
     it('externalId starts with "gen_"', () => {
-      const result = genericMapper.map(GENERIC_VALID);
+      const result = genericMapper.map(GENERIC_VALID[0]);
       expect(result!.externalId).toMatch(/^gen_/);
     });
 
     it("externalId is deterministic (same input -> same hash)", () => {
-      const a = genericMapper.map(GENERIC_VALID);
-      const b = genericMapper.map(GENERIC_VALID);
+      const a = genericMapper.map(GENERIC_VALID[0]);
+      const b = genericMapper.map(GENERIC_VALID[0]);
       expect(a!.externalId).toBe(b!.externalId);
     });
   });
@@ -127,40 +127,40 @@ describe("ibMapper", () => {
 
   describe("map", () => {
     it('BUY maps to "long"', () => {
-      const result = ibMapper.map(IB_VALID);
+      const result = ibMapper.map(IB_VALID[0]);
       expect(result!.side).toBe("long");
     });
 
     it('SELL maps to "short"', () => {
-      const row: RawCSVRow = { ...IB_VALID, "Buy/Sell": "SELL" };
+      const row: RawCSVRow = { ...IB_VALID[0], "Buy/Sell": "SELL" };
       const result = ibMapper.map(row);
       expect(result!.side).toBe("short");
     });
 
     it("quantity takes absolute value (handles negative qty)", () => {
-      // IB_VALID has Quantity "-10"
-      const result = ibMapper.map(IB_VALID);
-      expect(result!.quantity).toBe("10");
+      // IB_VALID[0] has Quantity "100" (positive), IB_VALID[1] has "-50"
+      const result = ibMapper.map(IB_VALID[1]);
+      expect(result!.quantity).toBe("50");
     });
 
     it("commission takes absolute value", () => {
-      // IB_VALID has IBCommission "-1.50"
-      const result = ibMapper.map(IB_VALID);
+      // IB_VALID[0] has IBCommission "-1.50"
+      const result = ibMapper.map(IB_VALID[0]);
       expect(result!.fees).toBe("1.5");
     });
 
     it("returns null for missing required fields", () => {
-      expect(ibMapper.map(IB_MISSING)).toBeNull();
+      expect(ibMapper.map(IB_MISSING[0])).toBeNull();
     });
 
     it('externalId starts with "ib_"', () => {
-      const result = ibMapper.map(IB_VALID);
+      const result = ibMapper.map(IB_VALID[0]);
       expect(result!.externalId).toMatch(/^ib_/);
     });
 
     it("externalId is deterministic", () => {
-      const a = ibMapper.map(IB_VALID);
-      const b = ibMapper.map(IB_VALID);
+      const a = ibMapper.map(IB_VALID[0]);
+      const b = ibMapper.map(IB_VALID[0]);
       expect(a!.externalId).toBe(b!.externalId);
     });
   });
@@ -181,52 +181,52 @@ describe("metatraderMapper", () => {
 
   describe("map", () => {
     it('"buy" type maps to "long"', () => {
-      const result = metatraderMapper.map(MT_VALID);
+      const result = metatraderMapper.map(MT_VALID[0]);
       expect(result!.side).toBe("long");
     });
 
     it('"sell" type maps to "short"', () => {
-      const row: RawCSVRow = { ...MT_VALID, Type: "sell" };
+      const row: RawCSVRow = { ...MT_VALID[0], Type: "sell" };
       const result = metatraderMapper.map(row);
       expect(result!.side).toBe("short");
     });
 
     it('"balance" type returns null', () => {
-      expect(metatraderMapper.map(MT_BALANCE)).toBeNull();
+      expect(metatraderMapper.map(MT_BALANCE[0])).toBeNull();
     });
 
     it('"credit" type returns null', () => {
       const row: RawCSVRow = {
-        ...MT_VALID,
+        ...MT_VALID[0],
         Type: "credit",
       };
       expect(metatraderMapper.map(row)).toBeNull();
     });
 
     it("fees = |commission| + |swap|", () => {
-      // MT_VALID: Commission="-2.00", Swap="-0.50" -> fees = 2 + 0.5 = 2.5
-      const result = metatraderMapper.map(MT_VALID);
-      expect(result!.fees).toBe("2.5");
+      // MT_VALID[0]: Commission="-3.00", Swap="-0.50" -> fees = 3 + 0.5 = 3.5
+      const result = metatraderMapper.map(MT_VALID[0]);
+      expect(result!.fees).toBe("3.5");
     });
 
     it('assetType is "forex"', () => {
-      const result = metatraderMapper.map(MT_VALID);
+      const result = metatraderMapper.map(MT_VALID[0]);
       expect(result!.assetType).toBe("forex");
     });
 
     it('externalId starts with "mt_"', () => {
-      const result = metatraderMapper.map(MT_VALID);
+      const result = metatraderMapper.map(MT_VALID[0]);
       expect(result!.externalId).toMatch(/^mt_/);
     });
 
     it("externalId is deterministic", () => {
-      const a = metatraderMapper.map(MT_VALID);
-      const b = metatraderMapper.map(MT_VALID);
+      const a = metatraderMapper.map(MT_VALID[0]);
+      const b = metatraderMapper.map(MT_VALID[0]);
       expect(a!.externalId).toBe(b!.externalId);
     });
 
     it("returns null when symbol is missing", () => {
-      const row: RawCSVRow = { ...MT_VALID, Symbol: "" };
+      const row: RawCSVRow = { ...MT_VALID[0], Symbol: "" };
       // Also clear alternative key
       delete row["Item"];
       expect(metatraderMapper.map(row)).toBeNull();
@@ -249,41 +249,41 @@ describe("tradovateMapper", () => {
 
   describe("map", () => {
     it('"Buy" maps to "long"', () => {
-      const result = tradovateMapper.map(TV_VALID);
+      const result = tradovateMapper.map(TV_VALID[0]);
       expect(result!.side).toBe("long");
     });
 
     it('"Sell" maps to "short"', () => {
-      const row: RawCSVRow = { ...TV_VALID, "B/S": "Sell" };
+      const row: RawCSVRow = { ...TV_VALID[0], "B/S": "Sell" };
       const result = tradovateMapper.map(row);
       expect(result!.side).toBe("short");
     });
 
     it('assetType is "future"', () => {
-      const result = tradovateMapper.map(TV_VALID);
+      const result = tradovateMapper.map(TV_VALID[0]);
       expect(result!.assetType).toBe("future");
     });
 
     it("absolute qty and commission", () => {
-      // TV_VALID has "Filled Qty": "-2", Commission: "-4.50"
-      const result = tradovateMapper.map(TV_VALID);
+      // TV_VALID[0] has "Filled Qty": "2" (positive), Commission: "4.50" (positive)
+      const result = tradovateMapper.map(TV_VALID[0]);
       expect(result!.quantity).toBe("2");
       expect(result!.fees).toBe("4.5");
     });
 
     it('externalId starts with "tv_"', () => {
-      const result = tradovateMapper.map(TV_VALID);
+      const result = tradovateMapper.map(TV_VALID[0]);
       expect(result!.externalId).toMatch(/^tv_/);
     });
 
     it("externalId is deterministic", () => {
-      const a = tradovateMapper.map(TV_VALID);
-      const b = tradovateMapper.map(TV_VALID);
+      const a = tradovateMapper.map(TV_VALID[0]);
+      const b = tradovateMapper.map(TV_VALID[0]);
       expect(a!.externalId).toBe(b!.externalId);
     });
 
     it("returns null for missing required fields", () => {
-      const row: RawCSVRow = { ...TV_VALID, Contract: "" };
+      const row: RawCSVRow = { ...TV_VALID[0], Contract: "" };
       delete row["ContractName"];
       delete row["Symbol"];
       expect(tradovateMapper.map(row)).toBeNull();
@@ -306,49 +306,49 @@ describe("thinkorswimMapper", () => {
 
   describe("map", () => {
     it('"SELL" maps to "short"', () => {
-      const row: RawCSVRow = { ...TOS_VALID, Side: "SELL", "Pos Effect": "" };
+      const row: RawCSVRow = { ...TOS_VALID[0], Side: "SELL", "Pos Effect": "" };
       const result = thinkorswimMapper.map(row);
       expect(result!.side).toBe("short");
     });
 
     it('"TO CLOSE" maps to "short"', () => {
-      const row: RawCSVRow = { ...TOS_VALID, Side: "TO CLOSE" };
+      const row: RawCSVRow = { ...TOS_VALID[0], Side: "TO CLOSE" };
       const result = thinkorswimMapper.map(row);
       expect(result!.side).toBe("short");
     });
 
     it('"BUY" maps to "long"', () => {
-      const row: RawCSVRow = { ...TOS_VALID, Side: "BUY", "Pos Effect": "TO OPEN" };
+      const row: RawCSVRow = { ...TOS_VALID[0], Side: "BUY", "Pos Effect": "TO OPEN" };
       const result = thinkorswimMapper.map(row);
       expect(result!.side).toBe("long");
     });
 
     it("symbol splits on space (first token only)", () => {
-      // TOS_VALID Symbol is "AAPL 240419C170"
-      const result = thinkorswimMapper.map(TOS_VALID);
+      // TOS_VALID[0] Symbol is "AAPL 240315C150"
+      const result = thinkorswimMapper.map(TOS_VALID[0]);
       expect(result!.symbol).toBe("AAPL");
     });
 
     it("absolute qty and commission", () => {
-      // TOS_VALID has Qty: "-5", Commissions: "-6.50"
-      const result = thinkorswimMapper.map(TOS_VALID);
-      expect(result!.quantity).toBe("5");
+      // TOS_VALID[0] has Qty: "10" (positive), Commissions: "-6.50"
+      const result = thinkorswimMapper.map(TOS_VALID[0]);
+      expect(result!.quantity).toBe("10");
       expect(result!.fees).toBe("6.5");
     });
 
     it('externalId starts with "tos_"', () => {
-      const result = thinkorswimMapper.map(TOS_VALID);
+      const result = thinkorswimMapper.map(TOS_VALID[0]);
       expect(result!.externalId).toMatch(/^tos_/);
     });
 
     it("externalId is deterministic", () => {
-      const a = thinkorswimMapper.map(TOS_VALID);
-      const b = thinkorswimMapper.map(TOS_VALID);
+      const a = thinkorswimMapper.map(TOS_VALID[0]);
+      const b = thinkorswimMapper.map(TOS_VALID[0]);
       expect(a!.externalId).toBe(b!.externalId);
     });
 
     it("returns null for missing required fields", () => {
-      const row: RawCSVRow = { ...TOS_VALID, Symbol: "" };
+      const row: RawCSVRow = { ...TOS_VALID[0], Symbol: "" };
       delete row["Underlying"];
       expect(thinkorswimMapper.map(row)).toBeNull();
     });

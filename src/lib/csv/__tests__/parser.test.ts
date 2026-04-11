@@ -60,14 +60,14 @@ describe("parseCSV", () => {
 
 describe("mapTrades", () => {
   it("maps valid generic rows to MappedTrade array", () => {
-    const { trades, errors } = mapTrades([GENERIC_VALID], "generic");
-    expect(trades).toHaveLength(1);
+    const { trades, errors } = mapTrades(GENERIC_VALID, "generic");
+    expect(trades).toHaveLength(2);
     expect(trades[0].symbol).toBe("AAPL");
     expect(errors).toBe(0);
   });
 
   it("skips rows where mapper returns null (no error increment)", () => {
-    const { trades, errors } = mapTrades([GENERIC_MISSING_FIELDS], "generic");
+    const { trades, errors } = mapTrades(GENERIC_MISSING_FIELDS, "generic");
     expect(trades).toHaveLength(0);
     expect(errors).toBe(0);
   });
@@ -104,9 +104,9 @@ describe("mapTrades", () => {
   });
 
   it("returns correct trade count and error count", () => {
-    const rows = [GENERIC_VALID, GENERIC_MISSING_FIELDS, GENERIC_VALID];
+    const rows = [...GENERIC_VALID, ...GENERIC_MISSING_FIELDS, ...GENERIC_VALID];
     const { trades, errors } = mapTrades(rows, "generic");
-    expect(trades).toHaveLength(2);
+    expect(trades).toHaveLength(4);
     expect(errors).toBe(0);
   });
 
