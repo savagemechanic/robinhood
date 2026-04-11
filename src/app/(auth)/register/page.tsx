@@ -3,18 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Loader2, Activity } from "lucide-react";
 import { signUp } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -45,66 +38,91 @@ export default function RegisterPage() {
   }
 
   return (
-    <Card>
-      <CardHeader className="text-center">
-        <div className="mx-auto mb-2 h-10 w-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black text-lg">
-          R
+    <div className="space-y-8">
+      {/* Mobile logo */}
+      <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
+          <Activity className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
         </div>
-        <CardTitle className="text-2xl">Create your account</CardTitle>
-        <CardDescription>
+        <span className="text-xl font-semibold tracking-tight">Robinhood</span>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-2xl font-bold tracking-tight">Create your account</h2>
+        <p className="text-muted-foreground text-sm">
           Start tracking your trades with Robinhood
-        </CardDescription>
-      </CardHeader>
-      <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
-          {error && (
-            <p className="text-sm text-red-500 text-center">{error}</p>
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
+
+        <div className="space-y-2">
+          <Label htmlFor="name" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Name
+          </Label>
+          <Input
+            id="name"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            className="h-11 bg-card border-border"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="email" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Email
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="h-11 bg-card border-border"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="password" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Password
+          </Label>
+          <Input
+            id="password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Min 8 characters"
+            className="h-11 bg-card border-border"
+          />
+        </div>
+
+        <Button type="submit" className="w-full h-11 font-semibold" disabled={loading}>
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Creating account...
+            </>
+          ) : (
+            "Create Account"
           )}
-          <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Min 8 characters"
-            />
-          </div>
-        </CardContent>
-        <CardFooter className="flex flex-col gap-3">
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Creating account..." : "Create Account"}
-          </Button>
-        </CardFooter>
+        </Button>
       </form>
-      <div className="pb-6 text-center text-sm text-muted-foreground">
+
+      <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="text-foreground underline">
+        <Link href="/login" className="text-primary hover:underline font-medium">
           Sign in
         </Link>
-      </div>
-    </Card>
+      </p>
+    </div>
   );
 }

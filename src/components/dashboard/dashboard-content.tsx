@@ -34,10 +34,12 @@ function StatCard({ label, value, icon: Icon, color }: {
       <CardContent className="pt-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-muted-foreground">{label}</p>
-            <p className={cn("text-2xl font-bold mt-1", color)}>{value}</p>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
+            <p className={cn("text-2xl font-bold font-mono mt-1.5 tabular-nums", color)}>{value}</p>
           </div>
-          <Icon className="h-5 w-5 text-muted-foreground" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted/50">
+            <Icon className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+          </div>
         </div>
       </CardContent>
     </Card>

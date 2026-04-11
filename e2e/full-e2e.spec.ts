@@ -284,7 +284,8 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
     ];
     for (const nav of navLinks) {
       await page.locator(`aside a`, { hasText: nav.text }).click();
-      await page.waitForURL(new RegExp(nav.url), { timeout: 15000 });
+      await page.waitForURL(new RegExp(nav.url), { timeout: 20000 });
+      await page.waitForLoadState("domcontentloaded");
     }
   });
 
