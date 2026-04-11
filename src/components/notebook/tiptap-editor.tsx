@@ -17,6 +17,7 @@ export function TiptapEditor({
   placeholder,
 }: TiptapEditorProps) {
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit,
       Placeholder.configure({
