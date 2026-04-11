@@ -50,6 +50,7 @@ type Props = {
 export function JournalForm({ date, entry }: Props) {
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
+  const [serverError, setServerError] = useState("");
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [watchlistInput, setWatchlistInput] = useState("");
 
@@ -82,14 +83,19 @@ export function JournalForm({ date, entry }: Props) {
   const onSubmit = useCallback(
     (data: JournalEntryInput) => {
       setSaved(false);
+      setServerError("");
       startTransition(async () => {
-        const result = await createOrUpdateJournal(data);
-        if ("error" in result) {
-          console.error("Failed to save journal:", result.error);
-          return;
+        try {
+          const result = await createOrUpdateJournal(data);
+          if ("error" in result) {
+            setServerError(result.error as string);
+            return;
+          }
+          setSaved(true);
+          setTimeout(() => setSaved(false), 2000);
+        } catch {
+          setServerError("An unexpected error occurred while saving the journal.");
         }
-        setSaved(true);
-        setTimeout(() => setSaved(false), 2000);
       });
     },
     [startTransition]
@@ -324,6 +330,11 @@ export function JournalForm({ date, entry }: Props) {
           <span className="text-sm text-emerald-500">Journal entry saved successfully</span>
         )}
       </div>
+      {serverError && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {serverError}
+        </div>
+      )}
     </form>
   );
 }

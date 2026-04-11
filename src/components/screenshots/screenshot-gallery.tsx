@@ -41,7 +41,7 @@ export function ScreenshotGallery({ screenshots, tradeId }: ScreenshotGalleryPro
         if (selectedId === screenshotId) setSelectedId(null);
         router.refresh();
       } catch {
-        // Error is handled silently — screenshot stays visible
+        alert("Failed to delete screenshot. Please try again.");
       } finally {
         setDeletingId(null);
       }
