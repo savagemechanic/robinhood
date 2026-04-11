@@ -87,28 +87,40 @@ export function RuleManager({ initialRules }: RuleManagerProps) {
 
   function onSubmit(data: CreateRuleInput) {
     startTransition(async () => {
-      if (editingRule) {
-        await updateRule(editingRule.id, data);
-      } else {
-        await createRule(data);
+      try {
+        if (editingRule) {
+          await updateRule(editingRule.id, data);
+        } else {
+          await createRule(data);
+        }
+        setDialogOpen(false);
+        reset();
+        router.refresh();
+      } catch (err: any) {
+        alert(err.message ?? "Failed to save rule");
       }
-      setDialogOpen(false);
-      reset();
-      router.refresh();
     });
   }
 
   function handleToggle(id: string) {
     startTransition(async () => {
-      await toggleRule(id);
-      router.refresh();
+      try {
+        await toggleRule(id);
+        router.refresh();
+      } catch (err: any) {
+        alert(err.message ?? "Failed to toggle rule");
+      }
     });
   }
 
   function handleDelete(id: string) {
     startTransition(async () => {
-      await deleteRule(id);
-      router.refresh();
+      try {
+        await deleteRule(id);
+        router.refresh();
+      } catch (err: any) {
+        alert(err.message ?? "Failed to delete rule");
+      }
     });
   }
 

@@ -317,6 +317,8 @@ function CategoryDialog({
         onCreated?.({ ...created, tags: [] });
       }
       setOpen(false);
+    } catch (err: any) {
+      alert(err.message ?? "Failed to save category");
     } finally {
       setPending(false);
     }
@@ -466,6 +468,8 @@ function TagDialog({
         onCreated?.(created);
       }
       setOpen(false);
+    } catch (err: any) {
+      alert(err.message ?? "Failed to save tag");
     } finally {
       setPending(false);
     }
@@ -582,6 +586,8 @@ function DeleteConfirmDialog({
     try {
       await onConfirm();
       setOpen(false);
+    } catch (err: any) {
+      alert(err.message ?? "Failed to delete");
     } finally {
       setPending(false);
     }

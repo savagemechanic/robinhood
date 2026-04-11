@@ -73,6 +73,7 @@ export function DailyChecklist({
   );
 
   const [notes, setNotes] = useState(existingLog?.notes ?? "");
+  const [saveStatus, setSaveStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   function handleDateChange(date: Date | undefined) {
     if (!date) return;
@@ -100,13 +101,19 @@ export function DailyChecklist({
   }
 
   function handleSave() {
+    setSaveStatus(null);
     startTransition(async () => {
-      await logProgress({
-        date: dateStr,
-        rulesFollowed,
-        notes: notes || undefined,
-      });
-      router.refresh();
+      try {
+        await logProgress({
+          date: dateStr,
+          rulesFollowed,
+          notes: notes || undefined,
+        });
+        setSaveStatus({ type: "success", message: "Progress saved" });
+        router.refresh();
+      } catch (err: any) {
+        setSaveStatus({ type: "error", message: err.message ?? "Failed to save progress" });
+      }
     });
   }
 
@@ -207,6 +214,18 @@ export function DailyChecklist({
                   className="min-h-20"
                 />
               </div>
+
+              {saveStatus && (
+                <p
+                  className={`text-sm ${
+                    saveStatus.type === "success"
+                      ? "text-emerald-600"
+                      : "text-destructive"
+                  }`}
+                >
+                  {saveStatus.message}
+                </p>
+              )}
 
               <Button
                 onClick={handleSave}

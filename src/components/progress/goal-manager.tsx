@@ -128,28 +128,40 @@ export function GoalManager({ initialGoals }: GoalManagerProps) {
 
   function onSubmit(data: CreateGoalInput) {
     startTransition(async () => {
-      if (editingGoal) {
-        await updateGoal(editingGoal.id, data);
-      } else {
-        await createGoal(data);
+      try {
+        if (editingGoal) {
+          await updateGoal(editingGoal.id, data);
+        } else {
+          await createGoal(data);
+        }
+        setDialogOpen(false);
+        reset();
+        router.refresh();
+      } catch (err: any) {
+        alert(err.message ?? "Failed to save goal");
       }
-      setDialogOpen(false);
-      reset();
-      router.refresh();
     });
   }
 
   function handleToggle(id: string) {
     startTransition(async () => {
-      await toggleGoal(id);
-      router.refresh();
+      try {
+        await toggleGoal(id);
+        router.refresh();
+      } catch (err: any) {
+        alert(err.message ?? "Failed to toggle goal");
+      }
     });
   }
 
   function handleDelete(id: string) {
     startTransition(async () => {
-      await deleteGoal(id);
-      router.refresh();
+      try {
+        await deleteGoal(id);
+        router.refresh();
+      } catch (err: any) {
+        alert(err.message ?? "Failed to delete goal");
+      }
     });
   }
 
