@@ -79,7 +79,8 @@ export function NotebookForm({ notebook }: NotebookFormProps) {
           : await createNotebook(input);
 
         if ("error" in result) {
-          setError(typeof result.error === "string" ? result.error : "Failed to save note");
+          const err = (result as any).error;
+          setError(typeof err === "string" ? err : "Failed to save note");
           return;
         }
 
