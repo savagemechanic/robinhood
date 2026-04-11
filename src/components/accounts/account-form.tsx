@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -50,6 +50,8 @@ export function AccountForm({ account }: AccountFormProps) {
   const [isPending, startTransition] = useTransition();
   const isEditing = !!account;
 
+  const [serverError, setServerError] = useState("");
+
   const {
     register,
     handleSubmit,
@@ -75,18 +77,28 @@ export function AccountForm({ account }: AccountFormProps) {
   const accountType = watch("accountType");
 
   function onSubmit(data: CreateAccountInput) {
+    setServerError("");
     startTransition(async () => {
-      if (isEditing) {
-        await updateAccount(account.id, data);
-      } else {
-        await createAccount(data);
+      try {
+        if (isEditing) {
+          await updateAccount(account.id, data);
+        } else {
+          await createAccount(data);
+        }
+        router.push("/accounts");
+      } catch (err: any) {
+        setServerError(err.message ?? "Failed to save account");
       }
-      router.push("/accounts");
     });
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-2xl">
+      {serverError && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {serverError}
+        </div>
+      )}
       <Card>
         <CardHeader>
           <CardTitle>
