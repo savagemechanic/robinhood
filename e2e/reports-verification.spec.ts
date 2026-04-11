@@ -62,8 +62,8 @@ test.describe.serial("Reports Verification", () => {
     // All five report types should be present
     await expect(page.locator("text=Symbol").first()).toBeVisible();
     await expect(page.locator("text=Day & Time")).toBeVisible();
-    await expect(page.locator("text=Tags")).toBeVisible();
-    await expect(page.locator("text=Risk")).toBeVisible();
+    await expect(page.locator("text=Tags").first()).toBeVisible();
+    await expect(page.locator("text=Risk").first()).toBeVisible();
     await expect(page.locator("text=Playbook").first()).toBeVisible();
 
     // Check the description texts to verify proper rendering

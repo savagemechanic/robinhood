@@ -66,8 +66,10 @@ test.describe.serial("Calendar Interactions", () => {
     const currentMonthName = MONTH_NAMES[currentMonth];
 
     // Click the previous month button (ChevronLeft)
-    // Find the navigation button before the month name
-    const prevButton = page.locator("button").filter({ has: page.locator("svg") }).first();
+    // The month navigation has: [prev button] [month heading] [next button]
+    const monthHeading = page.locator("h2", { hasText: currentMonthName });
+    const navContainer = monthHeading.locator("..");
+    const prevButton = navContainer.locator("button").first();
     await prevButton.click();
 
     // Wait for navigation, then check the month changed
@@ -82,17 +84,21 @@ test.describe.serial("Calendar Interactions", () => {
     await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible({ timeout: 5000 });
 
     // Go back
-    const buttons = page.locator("button").filter({ has: page.locator("svg") });
-    const prevButton = buttons.first();
+    const currentMonthName = MONTH_NAMES[new Date().getMonth()];
+    const monthHeading = page.locator("h2").first();
+    const navContainer = monthHeading.locator("..");
+    const navButtons = navContainer.locator("button");
+    const prevButton = navButtons.first();
     await prevButton.click();
 
-    // Then go forward
-    // The "next" button should be the second navigation button
-    const nextButton = buttons.nth(1);
+    // Wait for month to change
+    await page.waitForTimeout(500);
+
+    // Then go forward — the "next" button is the last nav button
+    const nextButton = navContainer.locator("button").last();
     await nextButton.click();
 
     // Should be back to current month
-    const currentMonthName = MONTH_NAMES[new Date().getMonth()];
     await expect(page.locator(`text=${currentMonthName}`).first()).toBeVisible({ timeout: 5000 });
   });
 

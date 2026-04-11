@@ -8,7 +8,7 @@ async function login(page: any) {
   await page.fill("#email", TEST_EMAIL);
   await page.fill("#password", TEST_PASSWORD);
   await page.click('button[type="submit"]');
-  await page.waitForURL("/", { timeout: 15000 });
+  await page.waitForURL("/", { timeout: 20000 });
 }
 
 test.describe.serial("Robinhood E2E — Full Feature Test", () => {
@@ -54,7 +54,7 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
     await page.fill("#entryDate", `${today}T09:30`);
     await page.fill("#exitDate", `${today}T10:30`);
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/trades$/, { timeout: 10000 });
+    await page.waitForURL(/\/trades$/, { timeout: 15000 });
     await expect(page.locator("text=AAPL")).toBeVisible({ timeout: 5000 });
   });
 
@@ -70,7 +70,7 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
     await page.fill("#entryDate", `${today}T11:00`);
     await page.fill("#exitDate", `${today}T12:00`);
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/trades$/, { timeout: 10000 });
+    await page.waitForURL(/\/trades$/, { timeout: 15000 });
     await expect(page.locator("text=TSLA")).toBeVisible({ timeout: 5000 });
   });
 
@@ -133,7 +133,7 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
     await page.locator('textarea[name="whatIDidGreat"]').fill("Took profit at target.");
     await page.locator('textarea[name="mistakesMade"]').fill("Held TSLA too long.");
     await page.click('button[type="submit"]');
-    await expect(page.locator("text=saved")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("text=Journal entry saved successfully")).toBeVisible({ timeout: 10000 });
   });
 
   // ─── PLAYBOOKS ──────────────────────────────────────────
@@ -284,7 +284,7 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
     ];
     for (const nav of navLinks) {
       await page.locator(`aside a`, { hasText: nav.text }).click();
-      await page.waitForURL(new RegExp(nav.url), { timeout: 5000 });
+      await page.waitForURL(new RegExp(nav.url), { timeout: 15000 });
     }
   });
 

@@ -42,7 +42,7 @@ test.describe.serial("Journal CRUD", () => {
     await page.locator('textarea[name="reinforcements"]').fill("Always cut losers at the stop. No adding to losers.");
 
     await page.click('button[type="submit"]');
-    await expect(page.locator("text=saved")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("text=saved").first()).toBeVisible({ timeout: 10000 });
   });
 
   test("Mood selector toggles correctly", async ({ page }) => {
@@ -79,16 +79,19 @@ test.describe.serial("Journal CRUD", () => {
 
     // Type a ticker in the watchlist input and press Enter
     const watchlistInput = page.locator('input[placeholder="Type a ticker and press Enter"]');
+    await watchlistInput.waitFor({ timeout: 5000 });
+    await watchlistInput.click();
     await watchlistInput.fill("AAPL");
     await watchlistInput.press("Enter");
 
-    // Badge should appear
-    await expect(page.locator("text=AAPL").first()).toBeVisible({ timeout: 3000 });
+    // Badge should appear (symbol is uppercased)
+    await expect(page.locator("text=AAPL").first()).toBeVisible({ timeout: 5000 });
 
     // Add another
+    await watchlistInput.click();
     await watchlistInput.fill("TSLA");
     await watchlistInput.press("Enter");
-    await expect(page.locator("text=TSLA").first()).toBeVisible({ timeout: 3000 });
+    await expect(page.locator("text=TSLA").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("Watchlist: remove symbol removes badge", async ({ page }) => {
@@ -100,17 +103,20 @@ test.describe.serial("Journal CRUD", () => {
 
     // Add a symbol first
     const watchlistInput = page.locator('input[placeholder="Type a ticker and press Enter"]');
+    await watchlistInput.waitFor({ timeout: 5000 });
+    await watchlistInput.click();
     await watchlistInput.fill("GOOG");
     await watchlistInput.press("Enter");
-    await expect(page.locator("text=GOOG").first()).toBeVisible({ timeout: 3000 });
+    await expect(page.locator("text=GOOG").first()).toBeVisible({ timeout: 5000 });
 
     // Click the X button inside the GOOG badge to remove it
-    const googBadge = page.locator("text=GOOG").first().locator("..");
+    // The Badge contains the symbol text and a remove button with an X icon
+    const googBadge = page.locator('[class*="badge"]', { hasText: "GOOG" }).first();
     const removeButton = googBadge.locator("button");
     await removeButton.click();
 
     // GOOG badge should be gone (give it a moment to disappear)
-    await expect(page.locator("text=GOOG").first()).not.toBeVisible({ timeout: 3000 });
+    await expect(page.locator('[class*="badge"]', { hasText: "GOOG" })).not.toBeVisible({ timeout: 3000 });
   });
 
   test("Edit existing journal entry and changes persist", async ({ page }) => {
@@ -127,14 +133,16 @@ test.describe.serial("Journal CRUD", () => {
     await recap.fill("Updated recap: Great execution today.");
 
     await page.click('button[type="submit"]');
-    await expect(page.locator("text=saved")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("text=saved").first()).toBeVisible({ timeout: 10000 });
 
-    // Reload the page and verify the change persisted
+    // Wait for the save to fully propagate, then reload
+    await page.waitForTimeout(1000);
     await page.reload();
     await premarketPlan.waitFor({ timeout: 10000 });
 
-    const recapValue = await page.locator('textarea[name="recap"]').inputValue();
-    expect(recapValue).toContain("Updated recap");
+    // Wait for the recap textarea to be populated (server may take a moment)
+    const recapTextarea = page.locator('textarea[name="recap"]');
+    await expect(recapTextarea).toHaveValue(/Updated recap/, { timeout: 10000 });
   });
 
   test("Journal list page shows entry after creation", async ({ page }) => {
@@ -163,6 +171,6 @@ test.describe.serial("Journal CRUD", () => {
     await premarketPlan.fill("Minimal entry test");
 
     await page.click('button[type="submit"]');
-    await expect(page.locator("text=saved")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("text=saved").first()).toBeVisible({ timeout: 10000 });
   });
 });

@@ -107,13 +107,12 @@ test.describe.serial("Progress Tracker", () => {
     // A dialog should open
     await expect(page.locator('[role="dialog"]')).toBeVisible({ timeout: 5000 });
 
-    // Fill in goal fields
-    const inputs = page.locator('[role="dialog"]').locator("input");
-    const nameInput = inputs.first();
+    // Fill in goal name
+    const nameInput = page.locator('[role="dialog"]').locator("#goal-name");
     await nameInput.fill("Win Rate Above 60%");
 
-    // Fill target value if present
-    const targetInput = page.locator('[role="dialog"]').locator('input[placeholder*="target" i], input[type="number"]').first();
+    // Fill target value
+    const targetInput = page.locator('[role="dialog"]').locator("#goal-target");
     if (await targetInput.isVisible({ timeout: 2000 }).catch(() => false)) {
       await targetInput.fill("60");
     }
@@ -122,7 +121,8 @@ test.describe.serial("Progress Tracker", () => {
     const submitButton = page.locator('[role="dialog"]').getByRole("button", { name: /create|save|add/i }).first();
     await submitButton.click();
 
-    // Goal should appear
+    // Wait for dialog to close and goal to appear after router.refresh()
+    await expect(page.locator('[role="dialog"]')).not.toBeVisible({ timeout: 10000 });
     await expect(page.locator("text=Win Rate Above 60%")).toBeVisible({ timeout: 10000 });
   });
 

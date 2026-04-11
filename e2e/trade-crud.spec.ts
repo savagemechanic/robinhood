@@ -61,7 +61,7 @@ test.describe.serial("Trade CRUD", () => {
     // R-multiple should render since stop loss was set
     await expect(page.locator("text=R-Multiple")).toBeVisible({ timeout: 5000 });
     // The R value text like "2.00R" should be present
-    await expect(page.locator("text=/\\d+\\.\\d+R/")).toBeVisible({ timeout: 5000 });
+    await expect(page.locator("text=/\\d+\\.\\d+R/").first()).toBeVisible({ timeout: 5000 });
   });
 
   test("Create a short trade (loser)", async ({ page }) => {

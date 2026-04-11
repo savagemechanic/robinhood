@@ -45,7 +45,7 @@ test.describe.serial("Playbook Lifecycle", () => {
     await login(page);
     await page.goto("/playbooks");
     await expect(page.getByRole("heading", { name: "Playbooks" })).toBeVisible();
-    await expect(page.locator("text=Breakout Scalp")).toBeVisible({ timeout: 5000 });
+    await expect(page.locator("text=Breakout Scalp").first()).toBeVisible({ timeout: 10000 });
   });
 
   test("View playbook detail shows all sections", async ({ page }) => {
@@ -58,15 +58,15 @@ test.describe.serial("Playbook Lifecycle", () => {
 
     // Verify all sections are visible on detail page
     await expect(page.locator("text=Breakout Scalp").first()).toBeVisible({ timeout: 5000 });
-    await expect(page.locator("text=Description")).toBeVisible();
-    await expect(page.locator("text=Entry Criteria")).toBeVisible();
-    await expect(page.locator("text=Exit Rules")).toBeVisible();
-    await expect(page.locator("text=Position Sizing")).toBeVisible();
-    await expect(page.locator("text=Risk Rules")).toBeVisible();
+    await expect(page.locator("text=Description").first()).toBeVisible();
+    await expect(page.locator("text=Entry Criteria").first()).toBeVisible();
+    await expect(page.locator("text=Exit Rules").first()).toBeVisible();
+    await expect(page.locator("text=Position Sizing").first()).toBeVisible();
+    await expect(page.locator("text=Risk Rules").first()).toBeVisible();
 
     // Check the actual content is rendered
-    await expect(page.locator("text=prior day high")).toBeVisible();
-    await expect(page.locator("text=Trail stop")).toBeVisible();
+    await expect(page.locator("text=prior day high").first()).toBeVisible();
+    await expect(page.locator("text=Trail stop").first()).toBeVisible();
   });
 
   test("Edit playbook and changes are saved", async ({ page }) => {

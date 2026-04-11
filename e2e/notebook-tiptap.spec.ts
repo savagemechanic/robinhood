@@ -85,8 +85,9 @@ test.describe.serial("Notebook & Tiptap Editor", () => {
     await login(page);
     await page.goto("/notebook");
 
-    // Click on the first notebook card to open it
-    await page.locator("text=Market Analysis - Weekly Review").click();
+    // Click on the notebook card to open it (Card uses onClick with router.push)
+    const notebookCard = page.locator('[class*="cursor-pointer"]', { hasText: "Market Analysis - Weekly Review" }).first();
+    await notebookCard.click();
     await page.waitForURL(/\/notebook\//, { timeout: 15000 });
 
     // Should be on the edit page - title should be pre-filled
