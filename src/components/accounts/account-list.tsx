@@ -130,8 +130,14 @@ export function AccountList({ accounts }: AccountListProps) {
 
   function handleSetDefault(id: string) {
     startTransition(async () => {
-      await setDefaultAccount(id);
-      router.refresh();
+      try {
+        await setDefaultAccount(id);
+        router.refresh();
+      } catch (error) {
+        alert(
+          error instanceof Error ? error.message : "Failed to set default account"
+        );
+      }
     });
   }
 
