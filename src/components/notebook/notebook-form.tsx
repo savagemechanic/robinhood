@@ -22,6 +22,7 @@ export function NotebookForm({ notebook }: NotebookFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
+  const [error, setError] = useState("");
   const [title, setTitle] = useState(notebook?.title ?? "");
   const [content, setContent] = useState<Record<string, unknown> | undefined>(
     notebook?.content ?? undefined
@@ -70,16 +71,22 @@ export function NotebookForm({ notebook }: NotebookFormProps) {
       tags,
     };
 
+    setError("");
     startTransition(async () => {
-      const result = notebook
-        ? await updateNotebook(notebook.id, input)
-        : await createNotebook(input);
+      try {
+        const result = notebook
+          ? await updateNotebook(notebook.id, input)
+          : await createNotebook(input);
 
-      if ("error" in result) {
-        return;
+        if ("error" in result) {
+          setError(typeof result.error === "string" ? result.error : "Failed to save note");
+          return;
+        }
+
+        router.push("/notebook");
+      } catch (err: any) {
+        setError(err.message ?? "Failed to save note");
       }
-
-      router.push("/notebook");
     });
   }
 
@@ -163,6 +170,13 @@ export function NotebookForm({ notebook }: NotebookFormProps) {
             placeholder="Start writing your note..."
           />
         </div>
+
+        {/* Error */}
+        {error && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
 
         {/* Actions */}
         <div className="flex items-center gap-3">

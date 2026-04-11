@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,6 +39,7 @@ interface PlaybookFormProps {
 export function PlaybookForm({ playbook }: PlaybookFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [serverError, setServerError] = useState("");
   const isEditing = !!playbook;
 
   const {
@@ -58,13 +59,18 @@ export function PlaybookForm({ playbook }: PlaybookFormProps) {
   });
 
   function onSubmit(data: CreatePlaybookInput) {
+    setServerError("");
     startTransition(async () => {
-      if (isEditing) {
-        await updatePlaybook(playbook.id, data);
-      } else {
-        await createPlaybook(data);
+      try {
+        if (isEditing) {
+          await updatePlaybook(playbook.id, data);
+        } else {
+          await createPlaybook(data);
+        }
+        router.push("/playbooks");
+      } catch (err: any) {
+        setServerError(err.message ?? "Operation failed");
       }
-      router.push("/playbooks");
     });
   }
 
@@ -157,6 +163,12 @@ export function PlaybookForm({ playbook }: PlaybookFormProps) {
           </div>
         </CardContent>
       </Card>
+
+      {serverError && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {serverError}
+        </div>
+      )}
 
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={isPending}>

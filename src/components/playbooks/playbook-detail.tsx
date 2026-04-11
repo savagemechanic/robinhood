@@ -42,11 +42,17 @@ export function PlaybookDetail({ playbook }: PlaybookDetailProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   function handleDelete() {
+    setServerError("");
     startTransition(async () => {
-      await deletePlaybook(playbook.id);
-      router.push("/playbooks");
+      try {
+        await deletePlaybook(playbook.id);
+        router.push("/playbooks");
+      } catch (err: any) {
+        setServerError(err.message ?? "Failed to delete playbook");
+      }
     });
   }
 
@@ -114,6 +120,12 @@ export function PlaybookDetail({ playbook }: PlaybookDetailProps) {
           </Dialog>
         </div>
       </div>
+
+      {serverError && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {serverError}
+        </div>
+      )}
 
       {sections.map((section) => (
         <Card key={section.title}>

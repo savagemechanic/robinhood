@@ -43,9 +43,14 @@ export function PlaybookList({ playbooks }: PlaybookListProps) {
   function handleDelete(id: string) {
     setDeletingId(id);
     startTransition(async () => {
-      await deletePlaybook(id);
-      setDeletingId(null);
-      router.refresh();
+      try {
+        await deletePlaybook(id);
+        setDeletingId(null);
+        router.refresh();
+      } catch (err: any) {
+        setDeletingId(null);
+        alert(err.message ?? "Failed to delete playbook");
+      }
     });
   }
 
