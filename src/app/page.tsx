@@ -9,6 +9,7 @@ import {
   Target,
   TrendingUp,
 } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -77,6 +78,8 @@ function Reveal({
 
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const { data: session } = useSession();
+  const isSignedIn = !!session?.user;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -122,18 +125,29 @@ function Nav() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:block"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/register"
-            className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-1.5 hover:bg-primary/90 transition-colors"
-          >
-            Get Started
-          </Link>
+          {isSignedIn ? (
+            <Link
+              href="/dashboard"
+              className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-1.5 hover:bg-primary/90 transition-colors"
+            >
+              Go to Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:block"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/register"
+                className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium flex items-center gap-1.5 hover:bg-primary/90 transition-colors"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </nav>

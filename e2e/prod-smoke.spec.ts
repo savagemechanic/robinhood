@@ -10,7 +10,7 @@ async function register(page: any) {
   await page.fill("#email", TEST_EMAIL);
   await page.fill("#password", TEST_PASSWORD);
   await page.click('button[type="submit"]');
-  await page.waitForURL(`${BASE}/`, { timeout: 20000 });
+  await page.waitForURL(`${BASE}/dashboard`, { timeout: 20000 });
 }
 
 async function login(page: any) {
@@ -18,7 +18,7 @@ async function login(page: any) {
   await page.fill("#email", TEST_EMAIL);
   await page.fill("#password", TEST_PASSWORD);
   await page.click('button[type="submit"]');
-  await page.waitForURL(`${BASE}/`, { timeout: 20000 });
+  await page.waitForURL(`${BASE}/dashboard`, { timeout: 20000 });
 }
 
 test.describe.serial("Production Smoke Tests — robinhood-flax.vercel.app", () => {
@@ -31,12 +31,12 @@ test.describe.serial("Production Smoke Tests — robinhood-flax.vercel.app", () 
 
   test("2. Register a new account", async ({ page }) => {
     await register(page);
-    await expect(page.locator("aside")).toBeVisible();
+    await expect(page.locator("aside")).toBeVisible({ timeout: 10000 });
   });
 
   test("3. Login with credentials", async ({ page }) => {
     await login(page);
-    await expect(page.locator("aside")).toBeVisible();
+    await expect(page.locator("aside")).toBeVisible({ timeout: 10000 });
   });
 
   test("4. Dashboard loads", async ({ page }) => {

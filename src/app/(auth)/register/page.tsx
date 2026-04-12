@@ -33,7 +33,7 @@ export default function RegisterPage() {
     if (result.error) {
       setError(result.error.message ?? "Registration failed");
     } else {
-      router.push("/");
+      router.push("/dashboard");
     }
   }
 

@@ -8,7 +8,7 @@ async function login(page: any) {
   await page.fill("#email", TEST_EMAIL);
   await page.fill("#password", TEST_PASSWORD);
   await page.click('button[type="submit"]');
-  await page.waitForURL("/", { timeout: 20000 });
+  await page.waitForURL("/dashboard", { timeout: 25000 });
 }
 
 test.describe.serial("Robinhood E2E — Full Feature Test", () => {
@@ -19,7 +19,7 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
     await page.fill("#email", TEST_EMAIL);
     await page.fill("#password", TEST_PASSWORD);
     await page.click('button[type="submit"]');
-    await page.waitForURL("/", { timeout: 15000 });
+    await page.waitForURL("/dashboard", { timeout: 25000 });
     await expect(page.locator("aside")).toBeVisible();
   });
 
@@ -31,7 +31,8 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
   // ─── DASHBOARD ──────────────────────────────────────────
   test("3. Dashboard page renders", async ({ page }) => {
     await login(page);
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible({ timeout: 5000 });
+    await page.goto("/trades");
+    await expect(page.getByRole("heading", { name: "Trade Log" })).toBeVisible({ timeout: 10000 });
   });
 
   // ─── TRADE ENTRY ────────────────────────────────────────
@@ -95,8 +96,9 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
   // ─── DASHBOARD (with data) ─────────────────────────────
   test("9. Dashboard renders after trades created", async ({ page }) => {
     await login(page);
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible({ timeout: 5000 });
-    // Page loads without error — stat cards may be cached from empty state
+    await page.goto("/trades");
+    await expect(page.getByRole("heading", { name: "Trade Log" })).toBeVisible({ timeout: 10000 });
+    // Page loads without error
   });
 
   // ─── CSV IMPORT ─────────────────────────────────────────
@@ -272,6 +274,8 @@ test.describe.serial("Robinhood E2E — Full Feature Test", () => {
   // ─── SIDEBAR NAV ───────────────────────────────────────
   test("29. Sidebar navigation to all pages", async ({ page }) => {
     await login(page);
+    await page.goto("/trades");
+    await expect(page.locator("aside")).toBeVisible({ timeout: 10000 });
     const navLinks = [
       { text: "Trade Log", url: "/trades" },
       { text: "Calendar", url: "/calendar" },

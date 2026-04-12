@@ -9,7 +9,7 @@ async function register(page: any) {
   await page.fill("#email", TEST_EMAIL);
   await page.fill("#password", TEST_PASSWORD);
   await page.click('button[type="submit"]');
-  await page.waitForURL("/", { timeout: 15000 });
+  await page.waitForURL("/dashboard", { timeout: 25000 });
 }
 
 async function login(page: any) {
@@ -17,7 +17,7 @@ async function login(page: any) {
   await page.fill("#email", TEST_EMAIL);
   await page.fill("#password", TEST_PASSWORD);
   await page.click('button[type="submit"]');
-  await page.waitForURL("/", { timeout: 15000 });
+  await page.waitForURL("/dashboard", { timeout: 25000 });
 }
 
 const today = new Date().toISOString().split("T")[0];

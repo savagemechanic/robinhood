@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/trades", label: "Trade Log", icon: LineChart },
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/journal", label: "Journal", icon: BookOpen },
@@ -39,7 +39,7 @@ export function Sidebar() {
   return (
     <aside className="flex h-screen w-60 flex-col border-r border-sidebar-border bg-sidebar">
       {/* Brand */}
-      <div className="flex h-14 items-center gap-2.5 px-5">
+      <Link href="/" className="flex h-14 items-center gap-2.5 px-5 hover:bg-sidebar-accent transition-colors">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
           <Activity className="h-4 w-4 text-primary-foreground" strokeWidth={2.5} />
         </div>
@@ -51,7 +51,7 @@ export function Sidebar() {
             Trading Journal
           </span>
         </div>
-      </div>
+      </Link>
 
       {/* Divider */}
       <div className="mx-4 h-px bg-sidebar-border" />
