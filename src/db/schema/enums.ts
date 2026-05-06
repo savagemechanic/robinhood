@@ -73,3 +73,9 @@ export const viewModeEnum = pgEnum("view_mode", [
   "ticks",
   "pips",
 ]);
+
+export const backtestStatusEnum = pgEnum("backtest_status", [
+  "in_progress",
+  "completed",
+  "archived",
+]);

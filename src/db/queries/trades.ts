@@ -17,7 +17,10 @@ export interface TradeFilters {
 }
 
 export async function getTradesForUser(userId: string, filters: TradeFilters = {}) {
-  const conditions = [eq(trades.userId, userId)];
+  const conditions = [
+    eq(trades.userId, userId),
+    eq(trades.isBacktest, false),
+  ];
 
   if (filters.dateFrom) conditions.push(gte(trades.tradeDate, filters.dateFrom));
   if (filters.dateTo) conditions.push(lte(trades.tradeDate, filters.dateTo));
@@ -40,7 +43,11 @@ export async function getTradesForUser(userId: string, filters: TradeFilters = {
 
 export async function getTradeById(userId: string, tradeId: string) {
   return db.query.trades.findFirst({
-    where: and(eq(trades.id, tradeId), eq(trades.userId, userId)),
+    where: and(
+      eq(trades.id, tradeId),
+      eq(trades.userId, userId),
+      eq(trades.isBacktest, false)
+    ),
     with: {
       executions: { orderBy: [asc(tradeExecutions.executedAt)] },
       tradeTags: { with: { tag: { with: { category: true } } } },
@@ -54,6 +61,6 @@ export async function getTradeCount(userId: string) {
   const result = await db
     .select({ count: count() })
     .from(trades)
-    .where(eq(trades.userId, userId));
+    .where(and(eq(trades.userId, userId), eq(trades.isBacktest, false)));
   return result[0].count;
 }

@@ -49,7 +49,13 @@ export async function deleteTrade(tradeId: string) {
 
   await db
     .delete(trades)
-    .where(and(eq(trades.id, tradeId), eq(trades.userId, session.user.id)));
+    .where(
+      and(
+        eq(trades.id, tradeId),
+        eq(trades.userId, session.user.id),
+        eq(trades.isBacktest, false)
+      )
+    );
 
   revalidatePath("/trades");
   revalidatePath("/");

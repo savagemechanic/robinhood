@@ -7,6 +7,7 @@ import {
   timestamp,
   date,
   jsonb,
+  boolean,
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
@@ -17,6 +18,7 @@ import {
   executionSideEnum,
 } from "./enums";
 import { tradingAccounts } from "./trading-accounts";
+import { backtests } from "./backtests";
 
 export const trades = pgTable(
   "trades",
@@ -47,6 +49,10 @@ export const trades = pgTable(
     notes: text("notes"),
     externalId: text("external_id"),
     metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+    isBacktest: boolean("is_backtest").notNull().default(false),
+    backtestId: uuid("backtest_id").references(() => backtests.id, {
+      onDelete: "cascade",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -58,6 +64,8 @@ export const trades = pgTable(
     index("idx_trades_user_date").on(t.userId, t.tradeDate),
     index("idx_trades_user_symbol").on(t.userId, t.symbol),
     index("idx_trades_user_status").on(t.userId, t.status),
+    index("idx_trades_user_is_backtest").on(t.userId, t.isBacktest),
+    index("idx_trades_backtest").on(t.backtestId),
     uniqueIndex("idx_trades_external_id").on(t.externalId),
   ]
 );

@@ -10,6 +10,7 @@ export async function getTradesForAnalytics(
   const conditions = [
     eq(trades.userId, userId),
     eq(trades.status, "closed"),
+    eq(trades.isBacktest, false),
   ];
 
   if (filters?.dateFrom) {

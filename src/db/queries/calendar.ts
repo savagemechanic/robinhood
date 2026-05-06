@@ -32,6 +32,7 @@ export async function getDailyPnl(userId: string, year: number, month: number): 
       and(
         eq(trades.userId, userId),
         eq(trades.status, "closed"),
+        eq(trades.isBacktest, false),
         gte(trades.tradeDate, startDate),
         lte(trades.tradeDate, endDate)
       )
@@ -61,6 +62,7 @@ export async function getYearlyPnl(userId: string, year: number): Promise<DailyP
       and(
         eq(trades.userId, userId),
         eq(trades.status, "closed"),
+        eq(trades.isBacktest, false),
         gte(trades.tradeDate, startDate),
         lte(trades.tradeDate, endDate)
       )
@@ -88,7 +90,8 @@ export async function getDayTrades(userId: string, date: string): Promise<DayTra
       and(
         eq(trades.userId, userId),
         eq(trades.tradeDate, date),
-        eq(trades.status, "closed")
+        eq(trades.status, "closed"),
+        eq(trades.isBacktest, false)
       )
     )
     .orderBy(asc(trades.entryDate));

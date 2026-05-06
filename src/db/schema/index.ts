@@ -1,5 +1,6 @@
 export * from "./enums";
 export * from "./trading-accounts";
+export * from "./backtests";
 export * from "./trades";
 export * from "./tags";
 export * from "./journal";

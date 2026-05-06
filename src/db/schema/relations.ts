@@ -4,12 +4,14 @@ import { trades, tradeExecutions } from "./trades";
 import { tagCategories, tags, tradeTags } from "./tags";
 import { playbooks, tradePlaybooks } from "./playbooks";
 import { tradeScreenshots } from "./screenshots";
+import { backtests } from "./backtests";
 
 // Trading accounts
 export const tradingAccountsRelations = relations(
   tradingAccounts,
   ({ many }) => ({
     trades: many(trades),
+    backtests: many(backtests),
   })
 );
 
@@ -19,10 +21,27 @@ export const tradesRelations = relations(trades, ({ one, many }) => ({
     fields: [trades.accountId],
     references: [tradingAccounts.id],
   }),
+  backtest: one(backtests, {
+    fields: [trades.backtestId],
+    references: [backtests.id],
+  }),
   executions: many(tradeExecutions),
   tradeTags: many(tradeTags),
   tradePlaybooks: many(tradePlaybooks),
   screenshots: many(tradeScreenshots),
+}));
+
+// Backtests
+export const backtestsRelations = relations(backtests, ({ one, many }) => ({
+  playbook: one(playbooks, {
+    fields: [backtests.playbookId],
+    references: [playbooks.id],
+  }),
+  account: one(tradingAccounts, {
+    fields: [backtests.accountId],
+    references: [tradingAccounts.id],
+  }),
+  trades: many(trades),
 }));
 
 // Trade executions
@@ -68,6 +87,7 @@ export const tradeTagsRelations = relations(tradeTags, ({ one }) => ({
 // Playbooks
 export const playbooksRelations = relations(playbooks, ({ many }) => ({
   tradePlaybooks: many(tradePlaybooks),
+  backtests: many(backtests),
 }));
 
 // Trade playbooks (junction)

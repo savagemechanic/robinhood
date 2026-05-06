@@ -35,7 +35,7 @@ export async function getSymbolReport(
       avgPnl: sql<string>`COALESCE(AVG(CAST(${trades.netPnl} AS numeric)), 0)::text`,
     })
     .from(trades)
-    .where(and(eq(trades.userId, userId), eq(trades.status, "closed")))
+    .where(and(eq(trades.userId, userId), eq(trades.status, "closed"), eq(trades.isBacktest, false)))
     .groupBy(trades.symbol)
     .orderBy(desc(sql`SUM(CAST(${trades.netPnl} AS numeric))`));
 
@@ -84,7 +84,8 @@ export async function getDayTimeReport(userId: string): Promise<{
 }> {
   const closedFilter = and(
     eq(trades.userId, userId),
-    eq(trades.status, "closed")
+    eq(trades.status, "closed"),
+    eq(trades.isBacktest, false)
   );
 
   const [dayRows, hourRows] = await Promise.all([
@@ -163,7 +164,7 @@ export async function getTagsReport(
     .innerJoin(trades, eq(tradeTags.tradeId, trades.id))
     .innerJoin(tags, eq(tradeTags.tagId, tags.id))
     .innerJoin(tagCategories, eq(tags.categoryId, tagCategories.id))
-    .where(and(eq(trades.userId, userId), eq(trades.status, "closed")))
+    .where(and(eq(trades.userId, userId), eq(trades.status, "closed"), eq(trades.isBacktest, false)))
     .groupBy(tags.id, tags.name, tagCategories.name, tags.color, tagCategories.color)
     .orderBy(desc(sql`SUM(CAST(${trades.netPnl} AS numeric))`));
 
@@ -205,7 +206,8 @@ export async function getRiskReport(userId: string): Promise<{
 }> {
   const closedFilter = and(
     eq(trades.userId, userId),
-    eq(trades.status, "closed")
+    eq(trades.status, "closed"),
+    eq(trades.isBacktest, false)
   );
 
   const [rRows, pnlRows] = await Promise.all([
@@ -295,7 +297,7 @@ export async function getPlaybookReport(
     .from(tradePlaybooks)
     .innerJoin(trades, eq(tradePlaybooks.tradeId, trades.id))
     .innerJoin(playbooks, eq(tradePlaybooks.playbookId, playbooks.id))
-    .where(and(eq(trades.userId, userId), eq(trades.status, "closed")))
+    .where(and(eq(trades.userId, userId), eq(trades.status, "closed"), eq(trades.isBacktest, false)))
     .groupBy(playbooks.id, playbooks.name)
     .orderBy(desc(sql`SUM(CAST(${trades.netPnl} AS numeric))`));
 

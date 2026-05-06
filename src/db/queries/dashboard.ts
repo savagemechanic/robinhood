@@ -15,7 +15,7 @@ export async function getDashboardStats(userId: string) {
       grossLosses: sql<string>`COALESCE(SUM(ABS(CAST(${trades.netPnl} AS numeric))) FILTER (WHERE CAST(${trades.netPnl} AS numeric) < 0), 0)::text`,
     })
     .from(trades)
-    .where(and(eq(trades.userId, userId), eq(trades.status, "closed")));
+    .where(and(eq(trades.userId, userId), eq(trades.status, "closed"), eq(trades.isBacktest, false)));
 
   const s = result[0];
   const totalTrades = s.totalTrades;
@@ -42,7 +42,7 @@ export async function getEquityCurve(userId: string) {
       dailyPnl: sql<string>`SUM(CAST(${trades.netPnl} AS numeric))::text`,
     })
     .from(trades)
-    .where(and(eq(trades.userId, userId), eq(trades.status, "closed")))
+    .where(and(eq(trades.userId, userId), eq(trades.status, "closed"), eq(trades.isBacktest, false)))
     .groupBy(trades.tradeDate)
     .orderBy(asc(trades.tradeDate));
 
@@ -57,7 +57,7 @@ export async function getRunningPnl(userId: string) {
   const result = await db
     .select({ id: trades.id, symbol: trades.symbol, netPnl: trades.netPnl, tradeDate: trades.tradeDate })
     .from(trades)
-    .where(and(eq(trades.userId, userId), eq(trades.status, "closed")))
+    .where(and(eq(trades.userId, userId), eq(trades.status, "closed"), eq(trades.isBacktest, false)))
     .orderBy(asc(trades.entryDate))
     .limit(100);
 
@@ -77,7 +77,7 @@ export async function getPnlByHour(userId: string) {
       count: sql<number>`COUNT(*)::int`,
     })
     .from(trades)
-    .where(and(eq(trades.userId, userId), eq(trades.status, "closed")))
+    .where(and(eq(trades.userId, userId), eq(trades.status, "closed"), eq(trades.isBacktest, false)))
     .groupBy(sql`EXTRACT(HOUR FROM ${trades.entryDate})`)
     .orderBy(sql`EXTRACT(HOUR FROM ${trades.entryDate})`);
 
@@ -92,7 +92,7 @@ export async function getWinLossDistribution(userId: string) {
       breakeven: sql<number>`COUNT(*) FILTER (WHERE CAST(${trades.netPnl} AS numeric) = 0 OR ${trades.netPnl} IS NULL)`,
     })
     .from(trades)
-    .where(and(eq(trades.userId, userId), eq(trades.status, "closed")));
+    .where(and(eq(trades.userId, userId), eq(trades.status, "closed"), eq(trades.isBacktest, false)));
 
   return result[0];
 }

@@ -45,7 +45,7 @@ export async function getJournalForDate(userId: string, date: string): Promise<J
       netPnl: trades.netPnl,
     })
     .from(trades)
-    .where(and(eq(trades.userId, userId), eq(trades.tradeDate, date), eq(trades.status, "closed")))
+    .where(and(eq(trades.userId, userId), eq(trades.tradeDate, date), eq(trades.status, "closed"), eq(trades.isBacktest, false)))
     .orderBy(asc(trades.entryDate));
 
   const mappedTrades = dayTrades.map((t) => ({
@@ -103,6 +103,7 @@ export async function getJournalList(userId: string, year: number, month: number
       and(
         eq(trades.userId, userId),
         eq(trades.status, "closed"),
+        eq(trades.isBacktest, false),
         gte(trades.tradeDate, startDate),
         lte(trades.tradeDate, endDate)
       )

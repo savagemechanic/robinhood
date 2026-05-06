@@ -78,11 +78,11 @@ export async function deleteAccount(id: string) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) throw new Error("Unauthorized");
 
-  // Check for trades referencing this account
+  // Check for trades referencing this account (live trades only)
   const tradeCount = await db
     .select({ count: count() })
     .from(trades)
-    .where(eq(trades.accountId, id));
+    .where(and(eq(trades.accountId, id), eq(trades.isBacktest, false)));
 
   if (tradeCount[0].count > 0) {
     throw new Error(

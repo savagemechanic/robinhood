@@ -16,6 +16,7 @@ import {
   BarChart3,
   LogOut,
   Activity,
+  FlaskConical,
 } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ const navItems = [
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/journal", label: "Journal", icon: BookOpen },
   { href: "/playbooks", label: "Playbooks", icon: FileText },
+  { href: "/backtests", label: "Backtests", icon: FlaskConical },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/notebook", label: "Notebook", icon: Notebook },
   { href: "/progress", label: "Progress", icon: Target },
